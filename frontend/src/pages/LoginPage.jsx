@@ -52,7 +52,7 @@ function LoginPage() {
       navigate("/dashboard");
       return;
     }
-  })
+  }, [navigate]);
   return (
     <div className='container'>
     <div className='loginContainer'>
