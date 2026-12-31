@@ -1,57 +1,66 @@
-const {userModel,checkPassword} = require('../models/userModel');
-const {createToken} = require("../middlewares/auth")
-const {authSchema} = require("../middlewares/validationSchema");
-exports.createUser = async (req,res)=>{
-    try{
-        const {name,password,role} = req.body;
-        const result = await authSchema.validateAsync({name,password});
-        if(result.error){
-            return res.status(400).json({
-                successes:false,
-                message:result.error.details[0].message
-            })
-        }
-        const token = await createToken({name,role});
+const { userModel, checkPassword } = require("../models/userModel");
+const { createToken } = require("../middlewares/auth");
+const { authSchema } = require("../middlewares/validationSchema");
+
+exports.createUser = async (req, res) => {
+    try {
+        const { name, password } = req.body;
+        await authSchema.validateAsync({ name, password });
+        const role = "user";
         const newUser = new userModel({
-            username:name,
+            username: name,
             password,
             role
-        })
+        });
         await newUser.save();
+        const token = await createToken({ name, role });
 
         res.status(201).json({
-            success:true,
-            message:"created successfully",
-            token:token
-        })
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message : error.message
-        })
-    }
-}
-
-exports.loginUser = async (req,res)=>{
-    try{
-        const {name,password,role}= req.body;
-        if(await checkPassword(name,password)){
-            const token = await createToken({name,role});
-            res.status(200).json({
-                success:true,
-                message:"login successfull",
-                token:token
-            })
-        }else{
-            res.status(401).json({
-                success:false,
-                message:"username or password is incorrect"
-            })
+            success: true,
+            message: "created successfully",
+            token: token
+        });
+    } catch (error) {
+        if (error.isJoi) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
         }
-    }catch(error){
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "user already exists, try logging in"
+            });
+        }
         res.status(500).json({
-            success:false,
-            message : error.message
-        })
+            success: false,
+            message: error.message
+        });
     }
-}
+};
+
+exports.loginUser = async (req, res) => {
+    try {
+        const { name, password } = req.body;
+        if (await checkPassword(name, password)) {
+            const user = await userModel.findOne({ username: name });
+            const token = await createToken({ name: user.username, role: user.role });
+            res.status(200).json({
+                success: true,
+                message: "login successfull",
+                token: token
+            });
+        } else {
+            res.status(401).json({
+                success: false,
+                message: "username or password is incorrect"
+            });
+        }
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};

@@ -2,7 +2,7 @@ const Joi = require('@hapi/joi')
 
 const authSchema = Joi.object({
     name: Joi.string().regex(/^[A-Za-z\s]+$/).min(3).required(),
-    password: Joi.string().regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/)
+    password: Joi.string().regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$/).required()
 });
 
 const productSchema = Joi.object({
