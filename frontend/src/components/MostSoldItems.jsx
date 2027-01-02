@@ -41,12 +41,16 @@ const MostSoldItems = () => {
     });
 
     async function getSoldItems() {
-        const response = await axios.get(`${API_BASE_URL}/report/mostSoldItems`, {
-            headers: {
-                Authorization: localStorage.getItem('authToken'),
-            }
-        });
-        setSoldItems(response.data.data);
+        try {
+            const response = await axios.get(`${API_BASE_URL}/report/mostSoldItems`, {
+                headers: {
+                    Authorization: localStorage.getItem('authToken'),
+                }
+            });
+            setSoldItems(response.data.data);
+        } catch (error) {
+            console.error("Error fetching most sold items:", error);
+        }
     }
 
     useEffect(() => {
@@ -57,13 +61,13 @@ const MostSoldItems = () => {
         <div className='mostSoldItems-Container'>
             <div>
                 <h2>Top Sold Products</h2>
-                {soldItems.topSoldProducts.map((product) => (
-                    <ProductList key={product._id} product={product}type={"Sold"} />
+                {soldItems.topSoldProducts.filter((p) => p.productDetails).map((product) => (
+                    <ProductList key={product._id} product={product} type={"Sold"} />
                 ))}
             </div>
             <div>
                 <h2>Top Restocked Products</h2>
-                {soldItems.topRestockedProducts.map((product) => (
+                {soldItems.topRestockedProducts.filter((p) => p.productDetails).map((product) => (
                     <ProductList key={product._id} product={product} type={"Restocked"} />
                 ))}
             </div>

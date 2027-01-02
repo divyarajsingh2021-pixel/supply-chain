@@ -64,12 +64,12 @@ const StockValueOverTime = () => {
             setDataSetY(Y);
         } catch (error) {
             console.error("Error getting stock value over time", error);
-            alert("Error getting stock value over time");
-            if(error.response.data.message=="jwt expired"){
+            if(error.response?.data?.message==="jwt expired"){
                 localStorage.removeItem("authToken");
                 navigate("/");
                 return;
             }
+            alert("Error getting stock value over time");
         }
     }
     useEffect(()=>{

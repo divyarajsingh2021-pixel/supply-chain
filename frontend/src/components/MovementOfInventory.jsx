@@ -72,7 +72,7 @@ function MovementOfInventory(){
             setDataSetY2(saleMovement);
         }catch(error){
             console.error(error);
-            if(error.response.data.message=="jwt expired"){
+            if(error.response?.data?.message==="jwt expired"){
                 localStorage.removeItem("authToken");
                 navigate("/");
                 return;
@@ -80,8 +80,7 @@ function MovementOfInventory(){
         }
       }
       useEffect(()=>{
-        getMovementData(); 
-        setDataSetX(Array(((dataSetY1.length>dataSetY2.length)?dataSetY1.length:dataSetY2.length)).fill(""))
+        getMovementData();
         },[]);
       useEffect(()=>{
         setDataSetX(Array(((dataSetY1.length>dataSetY2.length)?dataSetY1.length:dataSetY2.length)).fill("")) 
