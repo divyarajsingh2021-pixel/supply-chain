@@ -56,7 +56,7 @@ function LoginPage() {
   return (
     <div className='container'>
     <div className='loginContainer'>
-      {login?<h2>Login</h2>:<h2>sign-up</h2>}
+      {login?<h2>Login</h2>:<h2>Sign up</h2>}
       <form onSubmit={handleSubmit}>
         <div className='inputContainer'>
           <label>Name:</label>
@@ -77,7 +77,7 @@ function LoginPage() {
           />
         </div>
         {login&&<button type="submit">Login</button>}
-        {!login&&<button type="submit">signin</button>}
+        {!login&&<button type="submit">Sign up</button>}
       </form>
       {login?
         <div className='signup'>

@@ -6,7 +6,7 @@ import { useEffect } from "react";
 function SupplierDetails({supplierId,name,contact_info, header,getAllSuppliers,supplierPage}){
     const [Name, setName] = useState(name);
     const [ContactInfo, setContactInfo] = useState(contact_info);
-    const [supplierName, setSupplierName] = useState("");
+    const [isEditing, setIsEditing] = useState(false);
     async function handleSubmit(){
         try{
             await axios.put(`${API_BASE_URL}/supplier/updateSupplier?id=${supplierId}`,
@@ -19,7 +19,7 @@ function SupplierDetails({supplierId,name,contact_info, header,getAllSuppliers,s
                     }
                   }
                 )
-                setSupplierName(null);
+                setIsEditing(false);
                 getAllSuppliers()
         }catch(error){
             if (error.response && error.response.data && error.response.data.message) {
@@ -52,16 +52,20 @@ function SupplierDetails({supplierId,name,contact_info, header,getAllSuppliers,s
         }
     }
     function handleCancel(){
-        setSupplierName(null);
+        setName(name);
+        setContactInfo(contact_info);
+        setIsEditing(false);
     }
     function handleEdit(){
-        setSupplierName(name);
+        setName(name);
+        setContactInfo(contact_info);
+        setIsEditing(true);
     }
     function handleHeaderStyle(){
         if(header)return{backgroundColor:"#555",color:"#fff"}
     }
     return(
-        supplierName===name?
+        isEditing?
             <div className="values_container">
                 <input className="product_values" type="text" value={Name} onChange={(event)=>{setName(event.target.value);}}/>
                 <input className="product_values" type="text" value={ContactInfo} onChange={(event)=>{setContactInfo(event.target.value);}}/>
@@ -69,7 +73,7 @@ function SupplierDetails({supplierId,name,contact_info, header,getAllSuppliers,s
                 </div>
         :<div className="values_container" style={handleHeaderStyle()}>
             <p className="product_values">{name}</p>
-            <p className="product_values">{ContactInfo}</p>
+            <p className="product_values">{contact_info}</p>
             {!supplierPage || header?header?<div className="product_values" ></div>:<></>:<div className="product_values" style={{padding:"10px 0px"}}><button className="edit" onClick={handleEdit}>edit</button><button className="delete" onClick={handleDelete} >delete</button></div>}
         </div>
     )

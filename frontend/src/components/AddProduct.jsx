@@ -81,7 +81,7 @@ function AddProduct({getAllProducts}){
                 <input type="number" placeholder="CurrentStock" value={currentStock} onChange={(event)=>{setCurrentStock(event.target.value);}}/>
                 <input type="number" placeholder="Price" value={price} onChange={(event)=>{setPrice(event.target.value);}}/>
                 <input type="number" placeholder="ReorderLevel" value={reorderLevel} onChange={(event)=>{setReorderLevel(event.target.value);}}/>
-                <select className="supplier" onChange={handleChange} ><option value="supplierName">Supplier Name</option>{suppliers.map((supplier,index)=>{return <option key={index} value={supplier._id}>{supplier.name}</option>})}</select>
+                <select className="supplier" value={supplierId} onChange={handleChange} ><option value="">Supplier Name</option>{suppliers.map((supplier)=><option key={supplier._id} value={supplier._id}>{supplier.name}</option>)}</select>
             </div>
             <div className="submitButton" onClick={createNewProduct}>
                 Add Product

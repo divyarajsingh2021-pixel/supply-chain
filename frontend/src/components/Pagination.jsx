@@ -16,9 +16,9 @@ const Pagination = ({setPage,setLimit,totalPages,page,style}) => {
 
     return (
         <div className='pagination' style={style}>
-            <button onClick={gotoPrev} >Previous</button>
+            <button onClick={gotoPrev} disabled={page <= 1}>Previous</button>
             <h3>Page {page} of {totalPages}</h3>
-            <button onClick={gotoNext} >Next</button>
+            <button onClick={gotoNext} disabled={page >= totalPages}>Next</button>
         </div>
     );
 };

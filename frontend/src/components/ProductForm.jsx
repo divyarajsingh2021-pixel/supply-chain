@@ -9,9 +9,7 @@ function ProductForm({setOpenModal, name, description, sku, price, current_stock
     const [Description, setDescription] = useState(description);
     const [Price, setPrice] = useState(price);
     const [CurrentStock, setCurrentStock] = useState(current_stock);
-    console.log({setOpenModal, name, description, sku, price, current_stock,getAllProducts,productId})
     async function handleSubmit(){
-        setOpenModal(false);
         try{
             await axios.put(`${API_BASE_URL}/product/updateProduct?id=${productId}`,
                 {
@@ -26,6 +24,7 @@ function ProductForm({setOpenModal, name, description, sku, price, current_stock
                     }
                   }
                 ) 
+                setOpenModal(false);
                 getAllProducts();
         }catch(error){
             if (error.response && error.response.data && error.response.data.message) {

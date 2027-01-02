@@ -6,8 +6,6 @@ import ProductForm from "./ProductForm";
 function ProductDetails({productId,name,sku,description,price,current_stock,stock,productSKU,productPage,setProductSKU, header,getAllProducts}){
     const [openModal,setOpenModal] = useState(false);
     async function handleDelete(){
-        // Delete product here
-        setProductSKU(null);
         try{
             await axios.delete(`${API_BASE_URL}/product/deleteProduct?id=${productId}`,{
                 headers: {
@@ -15,6 +13,7 @@ function ProductDetails({productId,name,sku,description,price,current_stock,stoc
                 }
               }
             )
+            if (setProductSKU) setProductSKU(null);
             getAllProducts();
         }catch(error){
             console.error(error);
@@ -26,6 +25,7 @@ function ProductDetails({productId,name,sku,description,price,current_stock,stoc
     }
     function getBackgroundColor(stock_value){
         if(stock_value==="Current Stock"){return "#555";}
+        if(!stock || stock <= 0){return stock_value <= 0 ? "#f38989" : "#78c1a3";}
         if((stock_value/stock)*100 <=25){return "#f38989";}
         if((stock_value/stock)*100 <=50){return "#f2b4a3";}
         if((stock_value/stock)*100 <=75){return "#ffdbc2";}
@@ -36,7 +36,7 @@ function ProductDetails({productId,name,sku,description,price,current_stock,stoc
         return "20px";
     }
     function handleWidth(){
-        if(current_stock!=="current_stock"){return "bold"}
+        if(current_stock!=="Current Stock"){return "bold"}
         return "normal";
     }
     function handleHeaderStyle(){

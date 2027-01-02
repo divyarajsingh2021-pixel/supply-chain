@@ -37,7 +37,7 @@ function OrderDetails({orderId, product_id, quantity, order_date, status, getAll
         }catch(error){
             alert(error.message);
             console.log(error);
-            if(error.response.data.message=="jwt expired"){
+            if(error.response?.data?.message==="jwt expired"){
                 localStorage.removeItem("authToken");
                 navigate("/");
                 return;
@@ -51,7 +51,7 @@ function OrderDetails({orderId, product_id, quantity, order_date, status, getAll
     }
     return(
         <div className="values_container" onMouseLeave={handleMouseLeave} style={handleHeader()}> 
-            {showDetail && (!header)?
+            {showDetail && (!header) && product_id ?
             <div>
                 <p className="product_values" style={{width:"270px",height:"33px"}}>{product_id.name}</p>
                 <div style={{
@@ -72,7 +72,7 @@ function OrderDetails({orderId, product_id, quantity, order_date, status, getAll
                 </div>
             </div>
             :
-            <p className="product_values" style={{padding:"0px 0px 0px 10px"}} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}  >{header?"Product":product_id.name}</p>}
+            <p className="product_values" style={{padding:"0px 0px 0px 10px"}} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}  >{header?"Product":(product_id?.name ?? "Deleted Product")}</p>}
             <p className="product_values">{quantity}</p>
             <p className="product_values">{order_date==="Date"?"Date":String(order_date).split("T")[0]}</p>
             {status==="Pending"?
