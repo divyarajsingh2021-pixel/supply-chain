@@ -6,12 +6,18 @@ const { client } = require("../db/connectRedis");
 (async ()=>{await client.set("orderUpdated", "true");})();
 const checkStock = async (req,res,product_id,quantity)=>{
     const product = await productModel.find({_id:product_id});
+    if (!product[0]) {
+        return res.status(404).json({
+            success: false,
+            message: "Product not found"
+        });
+    }
     // Check if stock is below reorder level
     if(product[0].current_stock-quantity < product[0].reorder_level && product[0].current_stock - quantity >=0){
         const newOrder = new orderModel({
             product_id, 
             quantity:product[0].stock, 
-            order_date:String(Date.now()).split("T")[0],
+            order_date:new Date().toISOString().split("T")[0],
             status: "Completed",
         });
         await newOrder.save();
@@ -29,7 +35,7 @@ const checkStock = async (req,res,product_id,quantity)=>{
     }else{
          // Check if current_stock is insufficient
         if (product[0].current_stock - quantity < 0) {
-            return res.status(401).json({
+            return res.status(400).json({
                 success: false,
                 message: `Cannot place the order, there are ${product[0].current_stock} items left in stock`
             });
@@ -56,6 +62,7 @@ const updateStockLevel= async (id,value,quantity)=>{
     try{
         if(value=="Cancelled"){
             const product = await productModel.findById(id);
+            if (!product) return;
             product.current_stock+=quantity;
             await product.save();
             await client.set("productUpadated","true")
@@ -70,13 +77,7 @@ exports.createOrder = async (req,res)=>{
         await client.set("productUpadated","true");
         await client.set("orderUpdated","true");
         const {product_id, quantity, order_date} = req.body;
-        const result = await orderSchema.validateAsync({product_id, quantity});
-        if(result.error){
-            return res.status(400).json({
-                success: false,
-                message: result.error.details[0].message
-            });
-        }
+        await orderSchema.validateAsync({product_id, quantity});
         // Check stock availability and proceed with order creation
         await checkStock(req,res,product_id,quantity);
         if (!res.headersSent) {
@@ -93,6 +94,12 @@ exports.createOrder = async (req,res)=>{
             })
         }
     }catch(error){
+        if (error.isJoi) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
         res.status(500).json({
             success: false,
             message: error.message
@@ -143,9 +150,17 @@ exports.changeStatus = (value)=>{
             await client.set("orderUpdated","true")
             const id = req.query.id;
             const order = (await orderModel.find({_id:id}))[0];
+            if (!order) {
+                return res.status(404).json({
+                    success:false,
+                    message:"cannot find the order"
+                });
+            }
             const product_id = order.product_id
-            await updateStockLevel(product_id,value,order.quantity);
-            await UpdatestockValueHistory((value==="Cancelled"?(-1)*(order.quantity):order.quantity));
+            if (value === "Cancelled" && order.status !== "Cancelled") {
+                await updateStockLevel(product_id,value,order.quantity);
+                await UpdatestockValueHistory((-1)*(order.quantity));
+            }
             const response = await orderModel.updateOne({_id:id},{status:value})
             if(!response.matchedCount){
                 return res.status(404).json({
