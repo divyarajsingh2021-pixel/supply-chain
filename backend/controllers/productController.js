@@ -11,45 +11,37 @@ const { supplierModel } = require("../models/supplierModel");
         console.log(e);
     }
     })();
-const UpdatestockValueHistory = async (req,res,quantity)=> {
-    try{
-        const latestStockValueHistory = await stockValueHistoryModel.find({}).sort({_id: -1});
-        const prevStock =(latestStockValueHistory.length>0?latestStockValueHistory[0].total_stock_value:0)
-        const newStockValueHistory = new stockValueHistoryModel({total_stock_value: Number(prevStock)+Number(quantity)});
-        await newStockValueHistory.save();
-
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message:error.message
-        })
-    }
-}
+const UpdatestockValueHistory = async (quantity) => {
+    const latestStockValueHistory = await stockValueHistoryModel.find({}).sort({ _id: -1 });
+    const prevStock = latestStockValueHistory.length > 0 ? latestStockValueHistory[0].total_stock_value : 0;
+    const newStockValueHistory = new stockValueHistoryModel({ total_stock_value: Number(prevStock) + Number(quantity) });
+    await newStockValueHistory.save();
+};
 
 exports.createProduct = async (req,res)=>{
     try{
         await client.set("productUpadated","true");
         const {name, sku, description, price, current_stock, reorder_level,supplier_id} = req.body;
-        const result = await productSchema.validateAsync({name, sku, description, price, current_stock, reorder_level,supplier_id})
-        if(result.error){
-            return res.status(400).json({
-                successes:false,
-                message:result.error.details[0].message
-            })
-        }
+        await productSchema.validateAsync({name, sku, description, price, current_stock, reorder_level,supplier_id})
         const newProduct = new productModel({name, sku, description, price, current_stock, reorder_level,supplier_id});
         await newProduct.save();
         const newProductSupplier = new productSupplierModel({product_id:newProduct._id,supplier_id})
         await newProductSupplier.save();
         await supplierModel.updateOne({_id:supplier_id},{ $push: {productsSupplied:newProduct._id}});
         await client.set("supplierUpdated","true")
-        UpdatestockValueHistory(req,res,current_stock);
+        await UpdatestockValueHistory(current_stock);
 
         res.status(201).json({
             success:true,
             message:"created a product successfully"
         })
     }catch(error){
+        if (error.isJoi) {
+            return res.status(400).json({
+                success:false,
+                message:error.message
+            })
+        }
         res.status(500).json({
             success:false,
             message:error.message
@@ -109,35 +101,32 @@ exports.updateProduct = async (req,res)=>{
         if (reorder_level !== undefined) updateObj.reorder_level = reorder_level;
         if (supplier_id !== undefined) updateObj.supplier_id = supplier_id;
 
-        const result = await productSchema.validateAsync(updateObj)
-        if(result.error){
-            return res.status(400).json({
-                successes:false,
-                message:result.error.details[0].message
-            })
-        }
+        await productSchema.validateAsync(updateObj)
         
         const product = await productModel.findById(id);
-        if((current_stock - product.current_stock)){
-            await UpdatestockValueHistory(req,res,current_stock - product.current_stock);
-        }
-        
-        const response = await productModel.updateOne({_id:id},updateObj);
-        
-        
-        if(!response.matchedCount){
-            res.status(404).json({
+        if (!product) {
+            return res.status(404).json({
                 success:false,
                 message:"cannot find the product"
             })
-        }else{
-            res.status(200).json({
-                success: true,
-                message: "Product updated successfully"
-            });
         }
+        if (current_stock !== undefined && current_stock - product.current_stock) {
+            await UpdatestockValueHistory(current_stock - product.current_stock);
+        }
+        
+        await productModel.updateOne({_id:id},updateObj);
+        res.status(200).json({
+            success: true,
+            message: "Product updated successfully"
+        });
 
     }catch(error){
+        if (error.isJoi) {
+            return res.status(400).json({
+                success:false,
+                message:error.message
+            })
+        }
         res.status(500).json({
             success:false,
             message:error.message
@@ -151,16 +140,21 @@ exports.deleteProduct = async (req,res)=>{
         await client.set("productUpadated","true");
         const id = req.query.id;
         const product = await productModel.findById(id);
+        if (!product) {
+            return res.status(404).json({
+                success:false,
+                message:"cannot find the product"
+            })
+        }
 
-        await UpdatestockValueHistory(req,res,(-1*product.current_stock));
+        await UpdatestockValueHistory((-1 * product.current_stock));
 
-        const response = await productModel.findById(id)
-        const supplier_id = response.supplier_id
-        response.isDeleted = true
-        await response.save()
+        const supplier_id = product.supplier_id
+        product.isDeleted = true
+        await product.save()
         await supplierModel.updateOne(
-            { _id: supplier_id }, // Filter criteria to find the supplier
-            { $pull: { productsSupplied: response._id } } // Update operation to remove the productId
+            { _id: supplier_id },
+            { $pull: { productsSupplied: product._id } }
         );
 
         await client.set("supplierUpdated","true");

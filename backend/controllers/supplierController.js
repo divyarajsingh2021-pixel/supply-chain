@@ -14,13 +14,7 @@ exports.createSupplier = async (req,res)=>{
         await client.set("supplierUpdated","true");
         const {name,contact_info} = req.body;
 
-        const response = await supplierSchema.validateAsync({name,contact_info})
-        if(response.error){
-            return res.status(400).json({
-                success:false, 
-                message:response.error.details[0].message
-            });
-        }
+        await supplierSchema.validateAsync({name,contact_info})
 
         const newSupplier = new supplierModel({name, contact_info});
         await newSupplier.save();
@@ -31,6 +25,12 @@ exports.createSupplier = async (req,res)=>{
             supplier:newSupplier
         })
     }catch(error){
+        if (error.isJoi) {
+            return res.status(400).json({
+                success:false,
+                message:error.message
+            });
+        }
         res.status(500).json({
             success:false,
             message:error.message
@@ -83,13 +83,7 @@ exports.updateSupplier = async (req,res)=>{
         if (name !== undefined) updateObj.name = name;
         if (contact_info !== undefined) updateObj.contact_info = contact_info;
 
-        const result = await supplierSchema.validateAsync(updateObj)
-        if(result.error){
-            return res.status(400).json({
-                success:false, 
-                message:result.error.details[0].message
-            });
-        }
+        await supplierSchema.validateAsync(updateObj)
 
         const response = await supplierModel.updateOne({_id:id},updateObj)
         if(!response.matchedCount){
@@ -105,6 +99,12 @@ exports.updateSupplier = async (req,res)=>{
             });
         }
     }catch(error){
+        if (error.isJoi) {
+            return res.status(400).json({
+                success:false,
+                message:error.message
+            });
+        }
         res.status(500).json({
             success:false,
             message:error.message
