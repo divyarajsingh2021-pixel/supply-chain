@@ -17,25 +17,29 @@ function DashBoard() {
     const [page,setPage] = useState(1)
     const [totalPages,setTotalPages] = useState(0)
     const limit = 8;
-    if(isSearch) {
-        const filteredProducts = products.filter(product => (product.name.toLowerCase().includes(searchQuery.toLowerCase()) || product.sku.toLowerCase().includes(searchQuery.toLowerCase() ) || product.description.toLowerCase().includes(searchQuery.toLowerCase() )));
-        setProducts(filteredProducts);
-        setIsSearch(false)
-    }
     async function inventoryValues(){
-        const result =await axios.get(`${API_BASE_URL}/report/dashboardReport`,{
-            headers:{
-                'Authorization':localStorage.getItem("authToken")
+        try{
+            const result =await axios.get(`${API_BASE_URL}/report/dashboardReport`,{
+                headers:{
+                    'Authorization':localStorage.getItem("authToken")
+                }
+            })
+            setTotalStock(result.data.data.totalStockValue);
+            setTotalBelowReorder(result.data.data.produsctsBelowRLevel);
+            setTotalProducts(result.data.data.totalProducts)
+        }catch(error){
+            if(error.response?.data?.message==="jwt expired"){
+                localStorage.removeItem("authToken");
+                navigate("/");
+                return;
             }
-        })
-        setTotalStock(result.data.data.totalStockValue);
-        setTotalBelowReorder(result.data.data.produsctsBelowRLevel);
-        setTotalProducts(result.data.data.totalProducts)
+            console.error("Error fetching dashboard report:", error);
+        }
     }
 
     async function getProducts(){
         try{
-            if(isSearch==false){
+            if(!isSearch){
                 const response = await axios.get(`${API_BASE_URL}/product/getAllProducts?page=${page}&limit=${limit}`,{
                     headers:{
                         'Authorization':localStorage.getItem("authToken")
@@ -44,7 +48,7 @@ function DashBoard() {
                 setProducts(response.data.data.data);
                 setTotalPages(response.data.data.totalPages);  
             }else{
-                const response = await axios.get(`${API_BASE_URL}/search/searchProduct?searchQuery=${searchQuery}&page=${page}&limit=${limit}`,{
+                const response = await axios.get(`${API_BASE_URL}/search/searchProduct?searchQuery=${encodeURIComponent(searchQuery)}&page=${page}&limit=${limit}`,{
                     headers:{
                         'Authorization':localStorage.getItem("authToken")
                     }
@@ -52,7 +56,7 @@ function DashBoard() {
                 setProducts(response.data.data.data);
             }
         }catch(error){
-            if(error.response.data.message=="jwt expired"){
+            if(error.response?.data?.message==="jwt expired"){
                 localStorage.removeItem("authToken");
                 alert("please re-login")
                 navigate("/");
@@ -82,8 +86,9 @@ function DashBoard() {
             return;
         }
         getProducts();
-    }, [page]);
+    }, [page, isSearch]);
     useEffect(()=>{
+        if(!localStorage.getItem("authToken")) return;
         inventoryValues();
     },[])
     return (
@@ -95,7 +100,7 @@ function DashBoard() {
                 <div className='inventoryValues'>Products Below Reorder Level : <span style={{fontWeight:"bold"}}>{totalBelowReorder}</span></div>
             </div>
             <div className='products-card-container'>
-            {products.map((product,index) =>{return <ProductCard key={index} name={product.name} sku={product.sku} description={product.description} price={product.price} current_stock={product.current_stock} stock={product.stock}/>})}
+            {products.map((product,index) =>{return <ProductCard key={product._id || product.sku || index} name={product.name} sku={product.sku} description={product.description} price={product.price} current_stock={product.current_stock} stock={product.stock}/>})}
             </div>
             <Pagination setPage={setPage} totalPages={totalPages} page={page}/>
         </div>

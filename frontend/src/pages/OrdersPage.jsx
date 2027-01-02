@@ -16,11 +16,12 @@ function OrdersPage(){
     const [totalPages,setTotalPages] = useState(0)
     const limit = 10;
 
-    if(isSearch) {
-        const filteredOrders = orders.filter(order => (order.product_id.name.toLowerCase().includes(searchQuery.toLowerCase()) || order.product_id.sku.toLowerCase().includes(searchQuery.toLowerCase()) ));
-        setOrders(filteredOrders);
-        setIsSearch(false)
-    }
+    useEffect(() => {
+        if(!isSearch) return;
+        const q = searchQuery.toLowerCase();
+        setOrders(prev => prev.filter(order => (order.product_id?.name?.toLowerCase().includes(q) || order.product_id?.sku?.toLowerCase().includes(q))));
+        setIsSearch(false);
+    }, [isSearch, searchQuery]);
     async function getAllOrders(){
         // Fetch orders from server
         try{
@@ -31,10 +32,9 @@ function OrdersPage(){
             });
             setOrders(response.data.data.data);
             setTotalPages(response.data.data.totalPages);
-            console.log(response);
         }catch(error){
-            console.log(error);
-            if(error.response.data.message==="jwt expired"){
+            console.error(error);
+            if(error.response?.data?.message==="jwt expired"){
                 localStorage.removeItem("authToken");
                 navigate("/");
                 return;
@@ -59,7 +59,7 @@ function OrdersPage(){
             <div className="dashboard-container-orders" style={{marginBottom:"150px"}}>
                 <OrderDetails orderId={""} quantity={"Quantity"} order_date={"Order Date"} status={"Status"} orderPage={true} getAllOrders={getAllOrders} header={true}/>
                 {orders.map((order,index) => (
-                    <OrderDetails key={index} orderId={order._id} product_id={order.product_id} quantity={order.quantity} order_date={order.order_date} status={order.status} orderPage={true} getAllOrders={getAllOrders} />
+                    <OrderDetails key={order._id || index} orderId={order._id} product_id={order.product_id} quantity={order.quantity} order_date={order.order_date} status={order.status} orderPage={true} getAllOrders={getAllOrders} />
                 ))}
                 <Pagination page={page} setPage={setPage} totalPages={totalPages} style={{margin:"10px"}}/>
             </div>

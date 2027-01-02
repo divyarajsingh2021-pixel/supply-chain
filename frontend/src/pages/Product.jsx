@@ -16,11 +16,12 @@ function Product(){
     const [totalPages,setTotalPages] = useState(0)
     const limit = 10;
 
-    if(isSearch) {
-        const filteredProducts = products.filter(product => (product.name.toLowerCase().includes(searchQuery.toLowerCase()) || product.sku.toLowerCase().includes(searchQuery.toLowerCase()) ));
-        setProducts(filteredProducts);
-        setIsSearch(false)
-    }
+    React.useEffect(() => {
+        if(!isSearch) return;
+        const q = searchQuery.toLowerCase();
+        setProducts(prev => prev.filter(product => (product.name.toLowerCase().includes(q) || product.sku.toLowerCase().includes(q))));
+        setIsSearch(false);
+    }, [isSearch, searchQuery]);
     async function getAllProducts(){
         try{
             const response = await axios.get(`${API_BASE_URL}/product/getAllProducts?page=${page}&limit=${limit}`,{
@@ -32,8 +33,8 @@ function Product(){
             setTotalPages(response.data.data.totalPages);
 
         }catch(error){
-            console.error(error.response.data.message)
-            if(error.response.data.message=="jwt expired"){
+            console.error(error.response?.data?.message || error.message)
+            if(error.response?.data?.message==="jwt expired"){
                 localStorage.removeItem("authToken");
                 navigate("/");
                 return;
@@ -55,7 +56,7 @@ function Product(){
             </div>
             <div className="products-container">
             <ProductDetails name={"Name"} sku={"SKU"} description={"Description"} price={"Price"} current_stock={"Current Stock"} productPage={true} header={true}></ProductDetails>
-            {products.map((product,index) =>{return <ProductDetails key={index} productId = {product._id} name={product.name} sku={product.sku} description={product.description} price={product.price} current_stock={product.current_stock} stock={product.stock} productSKU={productSKU} setProductSKU = {setProductSKU} productPage={true} getAllProducts={getAllProducts}/>})}
+            {products.map((product,index) =>{return <ProductDetails key={product._id || product.sku || index} productId = {product._id} name={product.name} sku={product.sku} description={product.description} price={product.price} current_stock={product.current_stock} stock={product.stock} productSKU={productSKU} setProductSKU = {setProductSKU} productPage={true} getAllProducts={getAllProducts}/>})}
             </div>
             <Pagination page={page} setPage={setPage} totalPages={totalPages} />
         </div>

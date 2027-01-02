@@ -15,11 +15,12 @@ function SuppliersPage() {
     const [totalPages,setTotalPages] = useState(0)
     const limit = 10;
 
-    if(isSearch) {
-        const filteredSuppliers = suppliers.filter(supplier => (supplier.name.toLowerCase().includes(searchQuery.toLowerCase()) ));
-        setSuppliers(filteredSuppliers);
-        setIsSearch(false)
-    }
+    useEffect(() => {
+        if(!isSearch) return;
+        const q = searchQuery.toLowerCase();
+        setSuppliers(prev => prev.filter(supplier => supplier.name.toLowerCase().includes(q)));
+        setIsSearch(false);
+    }, [isSearch, searchQuery]);
     const fetchSuppliers = async () => {
         try {
             const response = await axios.get(`${API_BASE_URL}/supplier/getAllSuppliers?page=${page}&limit=${limit}`, {
@@ -30,6 +31,11 @@ function SuppliersPage() {
             setSuppliers(response.data.data.data);
             setTotalPages(response.data.data.totalPages);
         } catch (error) {
+            if (error.response?.data?.message === "jwt expired") {
+                localStorage.removeItem("authToken");
+                navigate("/");
+                return;
+            }
             console.error(error);
         }
     };
