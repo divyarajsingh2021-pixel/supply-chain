@@ -4,25 +4,25 @@ const bcrypt = require("bcrypt");
 const userSchema = mongoose.Schema({
         username:{
             type:String,
-            require:true,
+            required:true,
             unique: true
         },
         password:{
             type:String,
-            require:true
+            required:true
         },
         role:{
             type:String,
-            require:true,
+            required:true,
             enum:["Admin","user"],
             default:"user"
         }
     }
 )
 const hashPassword = async function(){
+    if (!this.isModified("password")) return;
     const salt = await bcrypt.genSalt(10);
-    const hashPassword = await bcrypt.hash(this.password,salt);
-    this.password = hashPassword;
+    this.password = await bcrypt.hash(this.password,salt);
 }
 userSchema.pre("save",hashPassword);
 

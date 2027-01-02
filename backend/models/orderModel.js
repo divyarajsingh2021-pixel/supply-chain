@@ -4,16 +4,16 @@ const orderSchema = mongoose.Schema({
         product_id:{
             type:mongoose.Schema.Types.ObjectId,
             ref:'Product',
-            require:true
+            required:true
         },
         quantity:{
             type:Number,
-            require:true,
+            required:true,
         },
         order_date:{
             type:Date,
-            require:true,
-            default:Date.now()
+            required:true,
+            default:Date.now
         },
         status:{
             type:String,

@@ -3,32 +3,32 @@ const {mongoose} = require("../db/connectDB");
 const productSchema = mongoose.Schema({
         name:{
             type:String,
-            require:true
+            required:true
         },
         sku:{
             type:String,
-            require:true,
+            required:true,
             unique:true
         },
         description:{
             type:String,
-            require:true
+            required:true
         },
         price:{
             type:Number,
-            require:true
+            required:true
         },
         current_stock:{
             type:Number,
-            require:true
+            required:true
         },
         reorder_level:{
             type:Number,
-            require:true,
+            required:true,
         },
         supplier_id:{
             type:mongoose.Schema.Types.ObjectId,
-            require:true,
+            required:true,
             ref:"Supplier"
         },
         stock:{

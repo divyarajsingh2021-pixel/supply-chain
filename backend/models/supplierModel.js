@@ -3,12 +3,12 @@ const {mongoose} = require("../db/connectDB");
 const supplierSchema = mongoose.Schema({
         name:{
             type:String,
-            require:true,
+            required:true,
             unique:true
         },
         contact_info:{
             type:String,
-            require:true
+            required:true
         },
         productsSupplied:[{
             type: mongoose.Schema.Types.ObjectId,
