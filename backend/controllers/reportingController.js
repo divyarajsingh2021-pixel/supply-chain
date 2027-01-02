@@ -1,5 +1,5 @@
-const orderModel = require("../models/orderModel");
-const userModel = require("../models/userModel");
+const { orderModel } = require("../models/orderModel");
+const { userModel } = require("../models/userModel");
 const {productModel} = require("../models/productModel");
 const { productSupplierModel } = require("../models/productSupplierModel");
 const { stockValueHistoryModel,inventoryMovementModel } = require("../models/reportingModels");
@@ -40,9 +40,9 @@ exports.dashboardReport = async (req,res)=>{
         const produsctsBelowRLevel = [];
         const totalProducts = allProducts.length;
         const totalStockValue = allProducts.reduce((sum,product)=>sum+product.current_stock,0);
-        for(let product in allProducts){
-            if(product.current_stock<product.reorder_level){
-                produsctsBelowRLevel.push(product) 
+        for (const product of allProducts) {
+            if (product.current_stock < product.reorder_level) {
+                produsctsBelowRLevel.push(product);
             }
         }
         const result = {produsctsBelowRLevel:produsctsBelowRLevel.length, totalStockValue:totalStockValue, totalProducts}
