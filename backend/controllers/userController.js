@@ -43,8 +43,20 @@ exports.createUser = async (req, res) => {
 exports.loginUser = async (req, res) => {
     try {
         const { name, password } = req.body;
+        if (typeof name !== "string" || typeof password !== "string" || !name.trim() || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "username and password are required"
+            });
+        }
         if (await checkPassword(name, password)) {
             const user = await userModel.findOne({ username: name });
+            if (!user) {
+                return res.status(401).json({
+                    success: false,
+                    message: "username or password is incorrect"
+                });
+            }
             const token = await createToken({ name: user.username, role: user.role });
             res.status(200).json({
                 success: true,

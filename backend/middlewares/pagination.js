@@ -32,10 +32,12 @@ exports.pagination = (model) => {
                     totalPages,
                 };
             } else {
-                const docs = await model.find({ isDeleted: false });
+                const docs = (model.modelName === "Order")
+                    ? await model.find().populate("product_id").exec()
+                    : await model.find({ isDeleted: false }).exec();
                 req.paginatedResults = {
                     success: true,
-                    message: "Products fetched successfully",
+                    message: `${model.modelName} records fetched successfully`,
                     data: docs
                 };
             }
